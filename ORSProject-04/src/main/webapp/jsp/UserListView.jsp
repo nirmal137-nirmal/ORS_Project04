@@ -41,6 +41,12 @@
 	map.put("Male", "Male");
 	map.put("Female", "Female");
 	map.put("Other", "Other");
+	
+	/* For add column Role Name */
+	RoleBean rbean = new RoleBean();
+	RoleModel rmodel = new RoleModel();
+	
+
 
 	
 	%>
@@ -102,11 +108,9 @@
 
 					UserBean bean = it.next();
 					
-					/* For add column Role Name */
-					RoleBean rbean = new RoleBean();
-					RoleModel rmodel = new RoleModel();
 					rbean = rmodel.findByPk(bean.getRoleId());
 					
+										
 				%>
 
 				<tr align="center" style="background-color: rgb(192, 192, 192);">

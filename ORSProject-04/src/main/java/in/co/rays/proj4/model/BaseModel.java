@@ -53,7 +53,7 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 	}
 
 	// Delete Method
-	public void delete(int id) {
+	public void delete(int id) throws DatabaseException {
 		Connection conn = null;
 
 		try {
@@ -68,13 +68,13 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 		} catch (Exception e) {
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
-
+			throw new ApplicationException("excpetion in delete");
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
 	}
 
-	public T findByPk(long id) {
+	public T findByPk(long id) throws ApplicationException {
 
 		Connection conn = null;
 		T bean = null;
@@ -93,6 +93,7 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw new ApplicationException("excpetion in findByPk");
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
@@ -127,6 +128,7 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw new ApplicationException("excpetion in search");
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}
@@ -156,6 +158,7 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw new ApplicationException("excpetion in findByUniqueColumn");
 		} finally {
 			JDBCDataSource.closeConnection(conn);
 		}

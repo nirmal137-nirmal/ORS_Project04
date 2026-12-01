@@ -1,7 +1,5 @@
 package in.co.rays.proj4.controller;
 
-import java.util.List;
-
 import in.co.rays.proj4.bean.UserBean;
 import in.co.rays.proj4.model.UserModel;
 import in.co.rays.proj4.util.DataUtility;
@@ -11,15 +9,15 @@ import jakarta.servlet.http.HttpServletRequest;
 @WebServlet("/ctl/UserListCtl")
 public class UserListCtl extends BaseListCtl<UserBean, UserModel> {
 
-	@Override
-	protected void preload(HttpServletRequest request) {
-
-		UserModel model = new UserModel();
-		List<UserBean> userlist = model.search(null, 0, 0);
-
-		request.setAttribute("userList", userlist);
-
-	}
+//	@Override
+//	protected void preload(HttpServletRequest request) {
+//
+//		UserModel model = new UserModel();
+//		List<UserBean> userlist = model.search(null, 0, 0);
+//
+//		request.setAttribute("userList", userlist);
+//
+//	}
 
 	@Override
 	protected UserBean populateBean(HttpServletRequest request) {
