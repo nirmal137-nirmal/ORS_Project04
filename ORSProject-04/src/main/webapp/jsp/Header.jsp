@@ -21,8 +21,6 @@
 	/* hindi english */
 	MessageSource ms = MessageSource.getInstance();
 	String locale = ms.getLanguage();
-	
-	
 	%>
 
 	<%
@@ -35,7 +33,7 @@
 	<a href="<%=ORSView.ROLE_LIST_CTL%>">Role List</a> |
 	<a href="<%=ORSView.USER_CTL%>">Add User</a> |
 	<a href="<%=ORSView.USER_LIST_CTL%>">User List</a> |
-	
+
 	<a href="<%=ORSView.COLLEGE_CTL%>">Add College</a> |
 	<a href="<%=ORSView.COLLEGE_LIST_CTL%>">College List</a> |
 	<a href="<%=ORSView.FACULTY_CTL%>">Add Faculty</a> |
@@ -48,6 +46,9 @@
 	<a href="<%=ORSView.SUBJECT_LIST_CTL%>">Subject List</a> |
 	<a href="<%=ORSView.MARKSHEET_CTL%>">Add MarkSheet</a> |
 	<a href="<%=ORSView.MARKSHEET_LIST_CTL%>">MarkSheet List</a> |
+
+	<a href="<%=ORSView.GET_MARKSHEET_CTL%>"> Get Marksheet</a> |
+	<a href="<%=ORSView.MARKSHEET_MERIT_LIST_CTL%>"> Merit Marksheet </a> |
 
 
 	<a href="<%=ORSView.LOGIN_CTL + "?operation=logout"%>">Logout</a> |

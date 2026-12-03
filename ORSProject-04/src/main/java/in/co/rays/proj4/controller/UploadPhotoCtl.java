@@ -2,12 +2,13 @@
 package in.co.rays.proj4.controller;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 
-import in.co.rays.proj4.bean.RoleBean;
 import in.co.rays.proj4.bean.UserBean;
 import in.co.rays.proj4.exception.ApplicationException;
 import in.co.rays.proj4.model.RoleModel;
@@ -22,6 +23,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 
 @WebServlet("/ctl/UploadPhotoCtl")
@@ -56,58 +58,73 @@ public class UploadPhotoCtl extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		System.out.println("upload ctl do get");
-
 		long id = DataUtility.getLong(request.getParameter("id"));
 
 		UserModel model = new UserModel();
-		UserBean bean = model.findByPk(id);
+		UserBean bean = null;
 
-		String photoPath = PropertyReader.getValue("photoPath");
+		try {
+			bean = model.findByPk(id);
+		} catch (ApplicationException e) {
+			e.printStackTrace();
+		}
 
-		// User photo available
+		String basePath = PropertyReader.getValue("photoPath");
+
+		File photoFile = null;
+
+		// Check whether user has uploaded a photo
 		if (bean != null && DataValidator.isNotNull(bean.getPhoto())) {
 
-			File file = new File(photoPath, bean.getPhoto());
+			photoFile = new File(basePath, bean.getPhoto());
 
-			if (file.exists()) {
+			if (photoFile.exists()) {
 
-				response.setContentType(getServletContext().getMimeType(file.getName()));
+				String contentType = getServletContext().getMimeType(photoFile.getName());
 
-				try (InputStream in = new java.io.FileInputStream(file);
-						OutputStream out = response.getOutputStream()) {
-
-					byte[] buffer = new byte[4096];
-					int ch;
-
-					while ((ch = in.read(buffer)) != -1) {
-						out.write(buffer, 0, ch);
-					}
-					out.flush();
+				if (contentType == null) {
+					contentType = "application/octet-stream";
 				}
 
+				response.setContentType(contentType);
+
+				FileInputStream fis = new FileInputStream(photoFile);
+				OutputStream os = response.getOutputStream();
+
+				byte[] buffer = new byte[4096];
+				int bytes;
+
+				while ((bytes = fis.read(buffer)) != -1) {
+					os.write(buffer, 0, bytes);
+				}
+
+				fis.close();
+				os.close();
 				return;
 			}
 		}
 
-		// Get Default photo
-		try (InputStream in = getServletContext().getResourceAsStream("/img/logo.png")) {
+		// If no uploaded photo exists, show the default logo from WAR
+		InputStream is = getServletContext().getResourceAsStream("/img/logo.png");
 
-			response.setContentType("image/png");
-
-			if (in != null) {
-				OutputStream out = response.getOutputStream();
-
-				byte[] buffer = new byte[4096];
-				int ch;
-
-				while ((ch = in.read(buffer)) != -1) {
-					out.write(buffer, 0, ch);
-				}
-
-				out.flush();
-			}
+		if (is == null) {
+			response.sendError(HttpServletResponse.SC_NOT_FOUND);
+			return;
 		}
+
+		response.setContentType("image/png");
+
+		OutputStream os = response.getOutputStream();
+
+		byte[] buffer = new byte[4096];
+		int bytes;
+
+		while ((bytes = is.read(buffer)) != -1) {
+			os.write(buffer, 0, bytes);
+		}
+
+		is.close();
+		os.close();
 	}
 
 	@Override
@@ -115,8 +132,13 @@ public class UploadPhotoCtl extends HttpServlet {
 			throws ServletException, IOException {
 
 		long id = DataUtility.getLong(request.getParameter("id"));
+		UserModel model = new UserModel();
+		UserBean bean = model.findByPk(id);
+		ServletUtility.setBean(bean, request);
 
-		Part part = request.getPart("photo");
+		String view = request.getParameter("view");
+
+		Part part = request.getPart("photo");  // request.getPart("photo") method se photo ko get kiya 
 
 		if (part == null || part.getSize() == 0) {
 			ServletUtility.setErrorMessage("Photo is required", request);
@@ -124,51 +146,66 @@ public class UploadPhotoCtl extends HttpServlet {
 			return;
 		}
 
-		String fileName = part.getSubmittedFileName();
+		// Original file name
+		String fileName = part.getSubmittedFileName(); // Part ki getSubmittedFileName() method se photo ka original name get kiya.
 
-		System.out.println("image name: " + fileName);
+		// Folder path from system.properties
+		String basePath = PropertyReader.getValue("photoPath"); //PropertyReader se image folder ka path get kiya.
 
-		String photoPath = PropertyReader.getValue("photoPath");
+		File folder = new File(basePath);
 
-		File folder = new File(photoPath);
-
-		System.out.println("folder path: " + photoPath);
-		System.out.println("folder: " + folder.getAbsolutePath());
 
 		if (!folder.exists()) {
 			folder.mkdirs();
 		}
 
-		File destFile = new File(folder, fileName);
+		File destFile = new File(folder, fileName); // File ka object banaya aur usme folder ka path aur image ka name pass kiya: new File(folder, fileName)
 
-		part.write(destFile.getAbsolutePath());
+		// Save file
+		InputStream input = part.getInputStream();
+		FileOutputStream output = new FileOutputStream(destFile);
 
-		try {
-			UserModel model = new UserModel();
+		byte[] buffer = new byte[4096];
+		int bytesRead;
 
-			model.updatePhoto(id, fileName);
-			
-			// 
-			UserBean userBean = model.findByPk(id);
-			request.setAttribute("bean", userBean);
-
-			ServletUtility.setSuccessMessage("photo upload successfully", request);
-
-			System.out.println("Photo uploaded successfully: " + fileName);
-
-		} catch (ApplicationException e) {
-
-			e.printStackTrace();
-
-			ServletUtility.setErrorMessage("Photo upload failed", request);
-			ServletUtility.forward(getView(), request, response);
-			return;
+		while ((bytesRead = input.read(buffer)) != -1) {
+			output.write(buffer, 0, bytesRead);
 		}
 
-		ServletUtility.forward(getView(), request, response);
+		input.close();
+		output.close();
+
+		try {
+
+			// Update photo name in database
+			model.updatePhoto(id, fileName);
+
+			System.out.println("image successfully uploaded");
+
+			HttpSession session = request.getSession(false);
+
+			if (session != null) {
+				UserBean user = (UserBean) session.getAttribute("user");
+
+				if (user != null && user.getId() == id) {
+					session.setAttribute("user", bean);
+				}
+			}
+
+		} catch (ApplicationException e) {
+			e.printStackTrace();
+		}
+
+		// Redirect
+		if ("profile".equals(view)) {
+			response.sendRedirect("MyProfileCtl");
+		} else {
+			response.sendRedirect("UserCtl?id=" + id);
+		}
 	}
 
 	public String getView() {
 		return ORSView.USER_VIEW;
 	}
+
 }

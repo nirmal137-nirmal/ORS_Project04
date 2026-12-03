@@ -53,7 +53,7 @@ public abstract class BaseModel<T extends BaseBean> { // T ka meaning Generic Ty
 	}
 
 	// Delete Method
-	public void delete(int id) throws DatabaseException {
+	public void delete(int id) throws DatabaseException, ApplicationException {
 		Connection conn = null;
 
 		try {
