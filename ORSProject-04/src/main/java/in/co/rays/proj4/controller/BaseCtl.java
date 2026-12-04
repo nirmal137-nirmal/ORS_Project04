@@ -18,15 +18,26 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * @param <B>
- * @param <M>
- * @author nirmalfayake
+ * BaseCtl is an abstract generic controller class that provides
+ * common functionality for all application controllers.
+ * It extends HttpServlet and supports common operations such as
+ * validation, preloading, bean population, saving, updating,
+ * and handling HTTP requests.
+ *
+ * @param <B> type of Bean extending BaseBean
+ * @param <M> type of Model extending BaseModel
+ * @author Nirmal Fayake
  */
 
 /**
  * @param <B>
  * @param <M>
+ * 
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
  */
+
 public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends HttpServlet {
 
 	public static final String OP_SAVE = "Save";
@@ -49,22 +60,47 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 	public static final String MSG_ERROR = "error";
 
 	// check input data enter by user
+	/**
+	 * Validates the input data submitted by the user.
+	 *
+	 * @param request HttpServletRequest containing user input
+	 * @return true if input data is valid, otherwise false
+	 */
 	protected boolean validate(HttpServletRequest request) {
 		return true;
 	}
 
 	// data loaded at the time of HTML page loaded in drop-down list
+	/**
+	 * Preloads the required data when the view page is loaded.
+	 *
+	 * @param request HttpServletRequest containing request information
+	 */
 	protected void preload(HttpServletRequest request) {
 
 	}
 
 	// get data from view using request.getParameter() method and set into the bean
+	/**
+	 * Populates the Bean object with data received from the request.
+	 *
+	 * @param request HttpServletRequest containing form data
+	 * @return populated Bean object
+	 */
 	protected B populateBean(HttpServletRequest request) {
 
 		return null;
 	}
 
 	// set createdBy, modifiedBy, createdDateTime and modifiedDateTime into bean
+	/**
+	 * Populates common audit information into the BaseBean object. It sets
+	 * createdBy, modifiedBy, createdDatetime, and modifiedDatetime.
+	 *
+	 * @param dto     BaseBean object to be populated
+	 * @param request HttpServletRequest containing user and date information
+	 * @return populated BaseBean object
+	 */
 	protected BaseBean populateDTO(BaseBean dto, HttpServletRequest request) {
 
 		String createdBy = request.getParameter("createdBy");
@@ -93,6 +129,15 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 		return dto;
 	}
 
+	/**
+	 * Handles HTTP GET requests. Retrieves the record by ID, if provided, and
+	 * forwards the request to the corresponding view.
+	 *
+	 * @param request  HttpServletRequest containing request data
+	 * @param response HttpServletResponse used to send the response
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an input/output error occurs
+	 */
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -112,6 +157,15 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 	/**
 	 *
 	 * @return
+	 */
+	/**
+	 * Handles HTTP POST requests. Populates the Bean object and performs insert or
+	 * update operations based on the record ID.
+	 *
+	 * @param request  HttpServletRequest containing submitted form data
+	 * @param response HttpServletResponse used to send the response
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an input/output error occurs
 	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -139,11 +193,22 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 
 	}
 
+	/**
+	 * Overrides the service method to handle common request processing. It performs
+	 * preloading, message source initialization, validation, and delegates the
+	 * request to the appropriate method.
+	 *
+	 * @param request  HttpServletRequest containing request information
+	 * @param response HttpServletResponse used to send the response
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an input/output error occurs
+	 */
 	@Override
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		
+
 		try {
+
 			System.out.println("service method");
 
 			// preload
@@ -165,18 +230,35 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 			}
 
 			super.service(request, response);
+
 		} catch (ApplicationException e) {
 			setDefaultField(request);
 			ServletUtility.setErrorMessage("database service is down", request);
 			ServletUtility.forward(getView(), request, response);
 		}
-
 	}
 
+	/**
+	 * Returns the Model object associated with the controller.
+	 *
+	 * @return Model object
+	 */
 	public abstract M getModel();
 
+	/**
+	 * Returns the view path associated with the controller.
+	 *
+	 * @return view path
+	 */
 	public abstract String getView();
 
+	// Email
+	/**
+	 * Returns the MessageSource instance for handling messages.
+	 *
+	 * @param request HttpServletRequest containing request information
+	 * @return MessageSource instance
+	 */
 	public MessageSource getMessageSource(HttpServletRequest request) {
 		MessageSource messagesource = MessageSource.getInstance();
 		return messagesource;
@@ -189,5 +271,4 @@ public abstract class BaseCtl<B extends BaseBean, M extends BaseModel> extends H
 		request.setAttribute("nextList", new ArrayList<BaseBean>());
 		request.setAttribute("roleList", new ArrayList<BaseBean>());
 	}
-
 }

@@ -12,18 +12,36 @@ import in.co.rays.proj4.util.ServletUtility;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Handles student-related requests, including loading college data,
+ * validating student details, and populating student information.
+ *
+ * @author Nirmal Fayake
+ * @version 1.0
+ */
 @WebServlet("/ctl/StudentCtl")
 public class StudentCtl extends BaseCtl<StudentBean, StudentModel> {
-	
+
+	/**
+	 * Loads the college list and makes it available to the request.
+	 *
+	 * @param request the HTTP request
+	 */
 	@Override
 	protected void preload(HttpServletRequest request) {
-		
+
 		CollegeModel model = new CollegeModel();
 		List<CollegeBean> collegeList = model.search(null, 0, 0);
 		//request.setAttribute("collegelist", collegeList);
 		ServletUtility.setList(collegeList, request);	
 	}
 
+	/**
+	 * Validates the student details submitted through the HTTP request.
+	 *
+	 * @param request the HTTP request containing student details
+	 * @return true if all required details are valid; false otherwise
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 		boolean pass = true;
@@ -60,6 +78,12 @@ public class StudentCtl extends BaseCtl<StudentBean, StudentModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a StudentBean with student details from the HTTP request.
+	 *
+	 * @param request the HTTP request containing student details
+	 * @return the populated StudentBean
+	 */
 	@Override
 	protected StudentBean populateBean(HttpServletRequest request) {
 
@@ -77,12 +101,22 @@ public class StudentCtl extends BaseCtl<StudentBean, StudentModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the StudentModel instance.
+	 *
+	 * @return a new StudentModel instance
+	 */
 	@Override
 	public StudentModel getModel() {
 
 		return new StudentModel();
 	}
 
+	/**
+	 * Returns the JSP view path for student management.
+	 *
+	 * @return the student view path
+	 */
 	@Override
 	public String getView() {
 

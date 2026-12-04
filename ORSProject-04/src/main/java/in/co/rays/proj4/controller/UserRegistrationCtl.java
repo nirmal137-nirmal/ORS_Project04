@@ -13,11 +13,24 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Handles user registration requests and processes new user account creation.
+ * 
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
+ */
 @WebServlet("/UserRegistrationCtl")
 public class UserRegistrationCtl extends BaseCtl<UserBean, UserModel> {
 
 	public static final String OP_SIGN_UP = "SignUp";
 
+	/**
+	 * Validates the user registration form fields.
+	 *
+	 * @param request the HTTP request containing registration details
+	 * @return true if all fields are valid; otherwise false
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -63,6 +76,12 @@ public class UserRegistrationCtl extends BaseCtl<UserBean, UserModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a UserBean with registration details submitted by the user.
+	 *
+	 * @param request the HTTP request containing user registration data
+	 * @return the populated UserBean
+	 */
 	@Override
 	protected UserBean populateBean(HttpServletRequest request) {
 
@@ -83,6 +102,15 @@ public class UserRegistrationCtl extends BaseCtl<UserBean, UserModel> {
 		return bean;
 	}
 
+	/**
+	 * Processes the user registration form submission and forwards the request
+	 * to the registration view with the appropriate status message.
+	 *
+	 * @param request  the HTTP request containing registration details
+	 * @param response the HTTP response used to forward the request
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an input or output error occurs
+	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -109,11 +137,21 @@ public class UserRegistrationCtl extends BaseCtl<UserBean, UserModel> {
 
 	}
 
+	/**
+	 * Creates and returns a new UserModel instance.
+	 *
+	 * @return a new UserModel object
+	 */
 	@Override
 	public UserModel getModel() {
 		return new UserModel();
 	}
 
+	/**
+	 * Returns the view path for the user registration page.
+	 *
+	 * @return the user registration view path
+	 */
 	@Override
 	public String getView() {
 		return ORSView.USER_REGISTRATION_VIEW;

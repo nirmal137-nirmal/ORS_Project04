@@ -12,9 +12,23 @@ import in.co.rays.proj4.util.ServletUtility;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Controller responsible for handling faculty-related operations, including
+ * loading college details, validating faculty information, and populating
+ * faculty data.
+ *
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
+ */
 @WebServlet("/ctl/FacultyCtl")
 public class FacultyCtl extends BaseCtl<FacultyBean, FacultyModel> {
 
+	/**
+	 * Loads the list of colleges and makes it available to the request.
+	 *
+	 * @param request the HTTP request used to store the college list
+	 */
 	@Override
 	protected void preload(HttpServletRequest request) {
 		CollegeModel cmodel = new CollegeModel();
@@ -23,6 +37,13 @@ public class FacultyCtl extends BaseCtl<FacultyBean, FacultyModel> {
 		ServletUtility.setList(CollegeList, request);
 	}
 
+	/**
+	 * Validates the required faculty fields, including name, email, mobile number,
+	 * address, college, gender, and date of birth.
+	 *
+	 * @param request the HTTP request containing faculty details
+	 * @return true if all fields are valid; otherwise, false
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -81,6 +102,12 @@ public class FacultyCtl extends BaseCtl<FacultyBean, FacultyModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a FacultyBean with faculty details received from the request.
+	 *
+	 * @param request the HTTP request containing faculty information
+	 * @return the populated FacultyBean
+	 */
 	@Override
 	protected FacultyBean populateBean(HttpServletRequest request) {
 
@@ -102,12 +129,22 @@ public class FacultyCtl extends BaseCtl<FacultyBean, FacultyModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the FacultyModel instance.
+	 *
+	 * @return a new FacultyModel instance
+	 */
 	@Override
 	public FacultyModel getModel() {
 
 		return new FacultyModel();
 	}
 
+	/**
+	 * Returns the view associated with faculty operations.
+	 *
+	 * @return the faculty view path
+	 */
 	@Override
 	public String getView() {
 

@@ -12,11 +12,25 @@ import in.co.rays.proj4.util.DataValidator;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Handles user-related requests, including loading role data,
+ * validating user details, and populating user information.
+ *
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
+ */
 @WebServlet("/ctl/UserCtl")
 public class UserCtl extends BaseCtl<UserBean, UserModel> {
 
 	// public static final String OP_SAVE = "Save";
 
+	/**
+	 * Loads the available roles and makes the role list available
+	 * to the request before processing the request.
+	 *
+	 * @param request the HTTP request
+	 */
 	@Override
 	protected void preload(HttpServletRequest request) {
 
@@ -28,6 +42,12 @@ public class UserCtl extends BaseCtl<UserBean, UserModel> {
 		super.preload(request);
 	}
 
+	/**
+	 * Validates the user details submitted through the HTTP request.
+	 *
+	 * @param request the HTTP request containing user details
+	 * @return true if all required fields are valid; false otherwise
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -78,6 +98,12 @@ public class UserCtl extends BaseCtl<UserBean, UserModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a UserBean with user details from the HTTP request.
+	 *
+	 * @param request the HTTP request containing user details
+	 * @return the populated UserBean
+	 */
 	@Override
 	protected UserBean populateBean(HttpServletRequest request) {
 
@@ -99,11 +125,21 @@ public class UserCtl extends BaseCtl<UserBean, UserModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the UserModel instance.
+	 *
+	 * @return a new UserModel instance
+	 */
 	@Override
 	public UserModel getModel() {
 		return new UserModel();
 	}
 
+	/**
+	 * Returns the JSP view path for user management.
+	 *
+	 * @return the user view path
+	 */
 	@Override
 	public String getView() {
 		return ORSView.USER_VIEW;

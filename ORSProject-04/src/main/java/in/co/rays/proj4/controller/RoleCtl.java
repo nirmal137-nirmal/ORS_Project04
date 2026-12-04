@@ -10,20 +10,38 @@ import in.co.rays.proj4.util.ServletUtility;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Handles role-related requests, including validation, data population,
+ * and navigation to the role view.
+ *
+ * @author nirmalfayake
+ * @version 1.0
+ */
 @WebServlet("/ctl/RoleCtl")
 public class RoleCtl extends BaseCtl<RoleBean, RoleModel> {
 
+	/**
+	 * Preloads role data into the request before displaying the view.
+	 *
+	 * @param request the HTTP request containing role details
+	 */
 	@Override
 	protected void preload(HttpServletRequest request) {
 
 		RoleModel rmodel = new RoleModel();
 		RoleBean bean = populateBean(request);
 		//request.setAttribute("roleList", roleList);
-		
+
 		ServletUtility.setBean(bean, request);
 
 	}
 
+	/**
+	 * Validates the role name and description submitted by the user.
+	 *
+	 * @param request the HTTP request containing submitted role details
+	 * @return true if all fields are valid; false otherwise
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -41,6 +59,12 @@ public class RoleCtl extends BaseCtl<RoleBean, RoleModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a RoleBean with role details from the HTTP request.
+	 *
+	 * @param request the HTTP request containing role details
+	 * @return the populated RoleBean
+	 */
 	@Override
 	protected RoleBean populateBean(HttpServletRequest request) {
 
@@ -55,12 +79,22 @@ public class RoleCtl extends BaseCtl<RoleBean, RoleModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the RoleModel instance.
+	 *
+	 * @return a new RoleModel instance
+	 */
 	@Override
 	public RoleModel getModel() {
 
 		return new RoleModel();
 	}
 
+	/**
+	 * Returns the JSP view path for role management.
+	 *
+	 * @return the role view path
+	 */
 	@Override
 	public String getView() {
 

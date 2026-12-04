@@ -1,28 +1,33 @@
 <!DOCTYPE html>
+
 <%@page import="in.co.rays.proj4.controller.FacultyCtl"%>
 <%@page import="in.co.rays.proj4.controller.BaseCtl"%>
+<%@page import="in.co.rays.proj4.controller.ORSView"%>
 <%@page import="java.util.Iterator"%>
 <%@page import="in.co.rays.proj4.util.ServletUtility"%>
 <%@page import="in.co.rays.proj4.bean.FacultyBean"%>
 <%@page import="java.util.List"%>
+
 <html>
+
 <head>
+
 <meta charset="UTF-8">
 <title>Faculty List</title>
+
 </head>
-<body>
+
+<body class="bg-light">
 
 	<%
 	String succ = ServletUtility.getSuccessMessage(request);
 	String error = ServletUtility.getErrorMessage(request);
 
 	List<FacultyBean> list = ServletUtility.getList(request);
-
 	List<FacultyBean> nextList = (List<FacultyBean>) request.getAttribute("nextList");
 
 	int pageNo = ServletUtility.getPageNo(request);
 	int pageSize = ServletUtility.getPageSize(request);
-
 	int index = (pageNo - 1) * pageSize + 1;
 
 	Iterator<FacultyBean> it = list.iterator();
@@ -30,101 +35,272 @@
 
 	<%@ include file="Header.jsp"%>
 
-	<div align="center">
+	<form action="<%=ORSView.FACULTY_LIST_CTL%>" method="post">
 
-		<h1>Faculty List</h1>
-		<h3 style="color: green"><%=succ%></h3>
-		<h3 style="color: red"><%=error%></h3>
+		<input type="hidden" name="pageNo" value="<%=pageNo%>">
 
-		<form action="<%=ORSView.FACULTY_LIST_CTL%>" method="post">
+		<div class="container py-4">
 
-			<table>
-				<tr>
-				<th>First Name</th>
-					<td><input type="text" name="firstName" value=""
-						placeholder="search by firstName"></td>
-						<th>Last Name</th>
-					<td><input type="text" name="lastName" value=""
-						placeholder="search by lastName"></td>
-					<td><input type="submit" name="operation"
-						value="<%=FacultyCtl.OP_SEARCH%>"></td>
-				</tr>
-			</table>
+			<div class="card border-0 shadow-lg rounded-4">
 
+				<div class="card-body p-4">
 
-			<table border="1" width="100%">
+					<!-- Heading -->
 
-				<tr style="background-color: #6FA7A0;">
+					<div class="text-center mb-4">
 
-					<th><input type="checkbox"
-						onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)">Select
-						All</th>
-					<th>S No.</th>
-					<th>Id</th>
-					<th>College Name</th>
-					<th>First Name</th>
-					<th>Last Name</th>
-					<th>Email</th>
-					<th>Mobile Number</th>
-					<th>Address</th>
-					<th>College ID</th>
-					<th>Gender</th>
-					<th>DOB</th>
-					<th>Edit</th>
-				</tr>
+						<div class="mb-2">
+							<i class="bi bi-person-badge text-primary"
+								style="font-size: 42px;"></i>
+						</div>
 
-				<%
-				while (it.hasNext()) {
-					FacultyBean bean = it.next();
-				%>
+						<h3 class="fw-bold text-dark mb-0">Faculty List</h3>
 
-				<tr align="center" style="background-color: #D9E2DF;">
-
-					<td><input type="checkbox" name="ids"
-						value="<%=bean.getId()%>"></td>
-
-					<td><%=index++%></td>
-					<td><%=bean.getId()%></td>
-					<td><%=bean.getCollegeName()%></td>
-					<td><%=bean.getFirstName()%></td>
-					<td><%=bean.getLastName()%></td>
-					<td><%=bean.getEmail()%></td>
-					<td><%=bean.getMobileNo()%></td>
-					<td><%=bean.getAddress()%></td>
-					<td><%=bean.getCollegeId()%></td>
-					<td><%=bean.getGender()%></td>
-					<td><%=bean.getDateOfBirth()%></td>
-
-					<td><a href="<%=ORSView.FACULTY_CTL + "?id=" + bean.getId()%>">Edit</a></td>
+					</div>
 
 
-				</tr>
+					<!-- PDF Button - Top Right -->
 
-				<%
-				}
-				%>
+					<div class="position-absolute top-0 end-0 mt-2 me-3">
 
-			</table>
+						<a href="<%=ORSView.FACULTY_REPORT_CTL%>?type=pdf" target="_blank"
+							class="btn btn-outline-danger btn-sm px-3"> <i
+							class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+						</a> <a href="<%=ORSView.FACULTY_REPORT_CTL%>?type=doc"
+							target="_blank" class="btn btn-outline-primary btn-sm px-3">
+							<i class="bi bi-file-earmark-word me-1"></i> Download DOC
+						</a>
 
-			<table width="100%">
-				<input type="hidden" name="pageNo" value="<%=pageNo%>">
-				<tr>
-					<td><input type="submit" name="operation"
-						<%=pageNo == 1 ? "disabled" : ""%>
-						value="<%=BaseCtl.OP_PREVIOUS%>"></td>
-					<td align="center"><input type="submit" name="operation"
-						value="<%=BaseCtl.OP_DELETE%>"></td>
-					<td align="right"><input type="submit" name="operation"
-						<%=nextList.size() == 0 ? "disabled" : ""%>
-						value="<%=BaseCtl.OP_NEXT%>"></td>
-				</tr>
-			</table>
+					</div>
 
-		</form>
+					<!-- PDF Button - Top Right -->
 
-	</div>
+					<div class="position-absolute top-0 end-0 mt-2 me-3">
+
+						<a href="<%=ORSView.FACULTY_REPORT_CTL%>?type=pdf" target="_blank"
+							class="btn btn-outline-danger btn-sm px-3"> <i
+							class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+						</a> <a href="<%=ORSView.FACULTY_REPORT_CTL%>?type=doc"
+							target="_blank" class="btn btn-outline-primary btn-sm px-3">
+							<i class="bi bi-file-earmark-word me-1"></i> Download DOC
+						</a>
+
+					</div>
+
+					<!-- Success Message -->
+					<%
+					if (succ != null && !succ.trim().isEmpty()) {
+					%>
+					<div class="alert alert-success text-center py-2">
+						<i class="bi bi-check-circle-fill me-2"></i>
+						<%=succ%>
+					</div>
+					<%
+					}
+					%>
+
+					<!-- Error Message -->
+					<%
+					if (error != null && !error.trim().isEmpty()) {
+					%>
+					<div class="alert alert-danger text-center py-2">
+						<i class="bi bi-exclamation-triangle-fill me-2"></i>
+						<%=error%>
+					</div>
+					<%
+					}
+					%>
+
+					<!-- Search Section -->
+
+					<div class="bg-light rounded-4 p-3 mb-4">
+
+						<div class="row g-3 align-items-center">
+
+							<!-- First Name -->
+
+							<div class="col-md-5">
+
+								<div class="input-group">
+
+									<span class="input-group-text bg-white border-end-0"> <i
+										class="bi bi-person text-primary"></i>
+									</span> <input type="text" name="firstName" value=""
+										class="form-control border-start-0"
+										placeholder="Search by firstName">
+
+								</div>
+
+							</div>
+
+							<!-- Last Name -->
+
+							<div class="col-md-5">
+
+								<div class="input-group">
+
+									<span class="input-group-text bg-white border-end-0"> <i
+										class="bi bi-person-lines-fill text-primary"></i>
+									</span> <input type="text" name="lastName" value=""
+										class="form-control border-start-0"
+										placeholder="Search by lastName">
+
+								</div>
+
+							</div>
+
+							<!-- Search -->
+
+							<div class="col-md-2">
+
+								<input type="submit" name="operation"
+									class="btn btn-primary btn-sm px-3"
+									value="<%=FacultyCtl.OP_SEARCH%>">
+
+							</div>
+
+						</div>
+
+					</div>
+
+					<!-- Faculty Table -->
+
+					<div class="table-responsive">
+
+						<table
+							class="table table-bordered table-hover align-middle text-center mb-0">
+
+							<thead class="table-primary">
+
+								<tr>
+
+									<th><input type="checkbox" class="form-check-input"
+										onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)">
+										Select All</th>
+
+									<th>S No.</th>
+
+									<!-- <th>Id</th> -->
+
+									<th>College Name</th>
+
+									<th>First Name</th>
+
+									<th>Last Name</th>
+
+									<th>Email</th>
+
+									<th>Mobile Number</th>
+
+									<th>Address</th>
+
+									<th>College ID</th>
+
+									<th>Gender</th>
+
+									<th>DOB</th>
+
+									<th>Edit</th>
+
+								</tr>
+
+							</thead>
+
+							<tbody>
+
+								<%
+								while (it.hasNext()) {
+
+									FacultyBean bean = it.next();
+								%>
+
+								<tr>
+
+									<td><input type="checkbox" class="form-check-input"
+										name="ids" value="<%=bean.getId()%>"></td>
+
+									<td><%=index++%></td>
+
+									<%-- 	<td><%=bean.getId()%></td> --%>
+
+									<td><%=bean.getCollegeName()%></td>
+
+									<td><%=bean.getFirstName()%></td>
+
+									<td><%=bean.getLastName()%></td>
+
+									<td><%=bean.getEmail()%></td>
+
+									<td><%=bean.getMobileNo()%></td>
+
+									<td><%=bean.getAddress()%></td>
+
+									<td><%=bean.getCollegeId()%></td>
+
+									<td><%=bean.getGender()%></td>
+
+									<td><%=bean.getDateOfBirth()%></td>
+
+									<td><a
+										href="<%=ORSView.FACULTY_CTL + "?id=" + bean.getId()%>"
+										class="btn btn-sm btn-outline-primary"> <i
+											class="bi bi-pencil-square me-1"></i> Edit
+
+									</a></td>
+
+								</tr>
+
+								<%
+								}
+								%>
+
+							</tbody>
+
+						</table>
+
+					</div>
+
+					<!-- Pagination / Actions -->
+
+					<div class="border-top mt-4 pt-3 pb-5">
+
+						<div
+							class="d-flex justify-content-center align-items-center gap-2">
+
+							<!-- Previous -->
+
+							<input type="submit" name="operation"
+								class="btn btn-primary btn-sm px-3"
+								<%=pageNo == 1 ? "disabled" : ""%>
+								value="<%=BaseCtl.OP_PREVIOUS%>">
+
+							<!-- Delete -->
+
+							<input type="submit" name="operation"
+								class="btn btn-danger btn-sm px-3"
+								value="<%=BaseCtl.OP_DELETE%>">
+
+							<!-- Next -->
+
+							<input type="submit" name="operation"
+								class="btn btn-primary btn-sm px-3"
+								<%=nextList.size() == 0 ? "disabled" : ""%>
+								value="<%=BaseCtl.OP_NEXT%>">
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</form>
 
 	<%@ include file="Footer.jsp"%>
 
 </body>
+
 </html>

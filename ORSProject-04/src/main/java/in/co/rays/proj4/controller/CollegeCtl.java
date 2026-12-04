@@ -7,9 +7,23 @@ import in.co.rays.proj4.util.DataValidator;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Controller responsible for handling college-related operations such as
+ * validating and populating college details.
+ *
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
+ */
 @WebServlet("/ctl/CollegeCtl")
 public class CollegeCtl extends BaseCtl<CollegeBean, CollegeModel> {
 
+	/**
+	 * Validates the required college fields such as name, address, state, and city.
+	 *
+	 * @param request the HTTP request containing college details
+	 * @return true if all required fields are valid; otherwise, false
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -38,6 +52,12 @@ public class CollegeCtl extends BaseCtl<CollegeBean, CollegeModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a CollegeBean with college details received from the request.
+	 *
+	 * @param request the HTTP request containing college information
+	 * @return the populated CollegeBean
+	 */
 	@Override
 	protected CollegeBean populateBean(HttpServletRequest request) {
 
@@ -53,12 +73,22 @@ public class CollegeCtl extends BaseCtl<CollegeBean, CollegeModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the CollegeModel instance.
+	 *
+	 * @return a new CollegeModel instance
+	 */
 	@Override
 	public CollegeModel getModel() {
 
 		return new CollegeModel();
 	}
 
+	/**
+	 * Returns the view associated with college operations.
+	 *
+	 * @return the college view path
+	 */
 	@Override
 	public String getView() {
 

@@ -12,9 +12,23 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Controller responsible for handling user password change requests.
+ * It validates the input, retrieves the user details, and updates the password.
+ *
+ * @author Nirmal Fayake
+ * 
+ * @version 1.0
+ */
 @WebServlet("/ctl/ChangePasswordCtl")
 public class ChangePasswordCtl extends BaseCtl<UserBean, UserModel> {
 
+	/**
+	 * Validates the login, new password, and old password fields.
+	 *
+	 * @param request the HTTP request containing user input
+	 * @return true if all required fields are valid; otherwise, false
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 
@@ -36,6 +50,12 @@ public class ChangePasswordCtl extends BaseCtl<UserBean, UserModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a UserBean with login and old password values from the request.
+	 *
+	 * @param request the HTTP request containing user details
+	 * @return the populated UserBean
+	 */
 	@Override
 	protected UserBean populateBean(HttpServletRequest request) {
 
@@ -47,6 +67,15 @@ public class ChangePasswordCtl extends BaseCtl<UserBean, UserModel> {
 		return bean;
 	}
 
+	/**
+	 * Processes the password change request and displays a success or error
+	 * message based on the result.
+	 *
+	 * @param request  the HTTP request containing password details
+	 * @param response the HTTP response used to send the result
+	 * @throws ServletException if a servlet-related error occurs
+	 * @throws IOException      if an input or output error occurs
+	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -65,11 +94,21 @@ public class ChangePasswordCtl extends BaseCtl<UserBean, UserModel> {
 		ServletUtility.forward(getView(), request, response);
 	}
 
+	/**
+	 * Creates and returns the UserModel instance.
+	 *
+	 * @return a new UserModel instance
+	 */
 	@Override
 	public UserModel getModel() {
 		return new UserModel();
 	}
 
+	/**
+	 * Returns the view associated with the change password operation.
+	 *
+	 * @return the change password view path
+	 */
 	@Override
 	public String getView() {
 		return ORSView.CHANGE_PASSWORD_VIEW;

@@ -7,9 +7,22 @@ import in.co.rays.proj4.util.DataValidator;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * Controller responsible for handling marksheet-related operations such as
+ * validating and populating student marks details.
+ *
+ * @author Nirmal Fayake
+ * @version 1.0
+ */
 @WebServlet("/ctl/MarksheetCtl")
 public class MarksheetCtl extends BaseCtl<MarksheetBean, MarksheetModel> {
 
+	/**
+	 * Validates the required marksheet fields, including roll number and subject marks.
+	 *
+	 * @param request the HTTP request containing marksheet details
+	 * @return true if the required fields are valid; otherwise, false
+	 */
 	@Override
 	protected boolean validate(HttpServletRequest request) {
 		boolean pass = true;
@@ -23,7 +36,7 @@ public class MarksheetCtl extends BaseCtl<MarksheetBean, MarksheetModel> {
 		 * if (DataValidator.isNull(request.getParameter("name"))) {
 		 * request.setAttribute("name", "name is required"); pass = false; }
 		 */
-		
+
 		if (!DataValidator.isInteger(request.getParameter("physics"))) {
 			request.setAttribute("physics", "Enter valid marks");
 			pass = false;
@@ -40,6 +53,12 @@ public class MarksheetCtl extends BaseCtl<MarksheetBean, MarksheetModel> {
 		return pass;
 	}
 
+	/**
+	 * Populates a MarksheetBean with marksheet details received from the request.
+	 *
+	 * @param request the HTTP request containing marksheet information
+	 * @return the populated MarksheetBean
+	 */
 	@Override
 	protected MarksheetBean populateBean(HttpServletRequest request) {
 		MarksheetBean bean = new MarksheetBean();
@@ -55,12 +74,22 @@ public class MarksheetCtl extends BaseCtl<MarksheetBean, MarksheetModel> {
 		return bean;
 	}
 
+	/**
+	 * Creates and returns the MarksheetModel instance.
+	 *
+	 * @return a new MarksheetModel instance
+	 */
 	@Override
 	public MarksheetModel getModel() {
 
 		return new MarksheetModel();
 	}
 
+	/**
+	 * Returns the view associated with marksheet operations.
+	 *
+	 * @return the marksheet view path
+	 */
 	@Override
 	public String getView() {
 
