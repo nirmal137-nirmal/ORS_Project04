@@ -1,10 +1,7 @@
-
 package in.co.rays.proj4.model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-
-import org.apache.log4j.Logger;
 
 import in.co.rays.proj4.bean.CollegeBean;
 import in.co.rays.proj4.bean.FacultyBean;
@@ -12,39 +9,17 @@ import in.co.rays.proj4.exception.ApplicationException;
 import in.co.rays.proj4.exception.DuplicateRecordException;
 import in.co.rays.proj4.util.JDBCDataSource;
 
-/**
- * Provides database operations for managing faculty records, including adding,
- * updating, searching and retrieving faculty details.
- *
- * @author Nirmal Fayake
- * @version 1.0
- */
 public class FacultyModel extends BaseModel<FacultyBean> {
 
-	private static Logger log = Logger.getLogger(FacultyModel.class);
-
-	/**
-	 * Inserts a new faculty record into the database after checking for duplicate
-	 * email addresses.
-	 *
-	 * @param bean the FacultyBean containing faculty details
-	 * @return the primary key of the inserted faculty record
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if a faculty with the same email already
-	 *                                  exists
-	 */
 	@Override
 	public long add(FacultyBean bean) throws ApplicationException, DuplicateRecordException {
 
 		Connection conn = null;
 		int pk = 0;
 
-		log.info("Adding new faculty record: " + bean.getEmail());
-
 		FacultyBean existBean = findByEmail(bean.getEmail());
 
 		if (existBean != null) {
-			log.error("Faculty email already exists: " + bean.getEmail());
 			throw new DuplicateRecordException("email already exist");
 		}
 
@@ -85,11 +60,8 @@ public class FacultyModel extends BaseModel<FacultyBean> {
 
 			System.out.println("Faculty Record Inserted Successfully");
 
-			log.info("Faculty record inserted successfully. ID: " + pk);
-
 		} catch (Exception e) {
 
-			log.error("Exception in adding faculty record", e);
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
@@ -101,26 +73,14 @@ public class FacultyModel extends BaseModel<FacultyBean> {
 		return pk;
 	}
 
-	/**
-	 * Updates an existing faculty record in the database after checking for
-	 * duplicate email addresses.
-	 *
-	 * @param bean the FacultyBean containing updated faculty details
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if another faculty already uses the same
-	 *                                  email
-	 */
 	@Override
 	public void update(FacultyBean bean) throws ApplicationException, DuplicateRecordException {
 
 		Connection conn = null;
 
-		log.info("Updating faculty record. ID: " + bean.getId());
-
 		FacultyBean existBean = findByEmail(bean.getEmail());
 
 		if (existBean != null && existBean.getEmail() != bean.getEmail()) {
-			log.error("Faculty email already exists: " + bean.getEmail());
 			throw new DuplicateRecordException("email already exist");
 		}
 
@@ -159,11 +119,8 @@ public class FacultyModel extends BaseModel<FacultyBean> {
 
 			System.out.println("Faculty Record Updated Successfully");
 
-			log.info("Faculty record updated successfully. ID: " + bean.getId());
-
 		} catch (Exception e) {
 
-			log.error("Exception in updating faculty record. ID: " + bean.getId(), e);
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
@@ -173,17 +130,8 @@ public class FacultyModel extends BaseModel<FacultyBean> {
 		}
 	}
 
-	/**
-	 * Builds the SQL WHERE clause using the non-empty fields of the supplied
-	 * FacultyBean.
-	 *
-	 * @param bean the FacultyBean containing search criteria
-	 * @return the generated SQL WHERE clause conditions
-	 */
 	@Override
 	public String getWhereClause(FacultyBean bean) {
-
-		log.debug("Building WHERE clause for faculty search");
 
 		StringBuffer sql = new StringBuffer();
 
@@ -233,42 +181,22 @@ public class FacultyModel extends BaseModel<FacultyBean> {
 			}
 		}
 
-		log.debug("Generated WHERE clause: " + sql.toString());
-
 		return sql.toString();
 	}
 
-	/**
-	 * Finds a faculty record using its email address.
-	 *
-	 * @param email the email address of the faculty to find
-	 * @return the matching FacultyBean, or null if no record is found
-	 */
 	public FacultyBean findByEmail(String email) {
-
-		log.info("Finding faculty by email: " + email);
 
 		FacultyBean bean = findByUniqueColumn("email", email);
 
 		return bean;
 	}
 
-	/**
-	 * Returns the database table name used for faculty records.
-	 *
-	 * @return the faculty table name
-	 */
 	@Override
 	public String getTable() {
 
 		return "st_faculty";
 	}
 
-	/**
-	 * Creates and returns a new FacultyBean instance.
-	 *
-	 * @return a new FacultyBean object
-	 */
 	@Override
 	public FacultyBean getBean() {
 

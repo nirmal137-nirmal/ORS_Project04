@@ -11,28 +11,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * Abstract controller class that provides common functionality for displaying
- * records in a paginated list.
- *
- * @param <B> the type of bean extending BaseBean
- * @param <M> the type of model extending BaseModel
- * @author Nirmal Fayake
- * 
- * @version 1.0
- */
 public abstract class BaseListCtl<B extends BaseBean, M extends BaseModel> extends BaseCtl<B, M> {
 
-	/**
-	 * Handles HTTP GET requests to retrieve and display the first page of records.
-	 * It also retrieves the next page records to determine whether a next page
-	 * is available.
-	 *
-	 * @param request  the HTTP request containing client request data
-	 * @param response the HTTP response used to send the result
-	 * @throws ServletException if a servlet-related error occurs
-	 * @throws IOException      if an input or output error occurs
-	 */
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -56,16 +36,6 @@ public abstract class BaseListCtl<B extends BaseBean, M extends BaseModel> exten
 
 	}
 
-	/**
-	 * Handles HTTP POST requests for list operations such as delete, next page,
-	 * previous page, and search. Retrieves the requested records and forwards
-	 * the result to the appropriate view.
-	 *
-	 * @param request  the HTTP request containing operation and pagination data
-	 * @param response the HTTP response used to send the result
-	 * @throws ServletException if a servlet-related error occurs
-	 * @throws IOException      if an input or output error occurs
-	 */
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -81,8 +51,8 @@ public abstract class BaseListCtl<B extends BaseBean, M extends BaseModel> exten
 
 			pageNo = DataUtility.getInt(request.getParameter("pageNo"));
 			String[] ids = request.getParameterValues("ids");
-
-
+			
+			
 			if (ids != null && ids.length > 0) {
 				for (String id : ids) {
 					model.delete(DataUtility.getInt(id));
@@ -108,12 +78,12 @@ public abstract class BaseListCtl<B extends BaseBean, M extends BaseModel> exten
 		}
 
 		List<B> list = model.search(bean, pageNo, pageSize);
-
+		
 		// Next Page ke liye 
 		List<B> nextList = model.search(bean, pageNo + 1, pageSize);
 		request.setAttribute("nextList", nextList);
-
-
+		
+		
 		ServletUtility.setList(list, request);
 		ServletUtility.setPageNo(pageNo, request);
 		ServletUtility.setPageSize(pageSize, request);

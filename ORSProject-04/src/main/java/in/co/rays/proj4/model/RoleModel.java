@@ -2,45 +2,23 @@ package in.co.rays.proj4.model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-
-import org.apache.log4j.Logger;
+import java.util.List;
 
 import in.co.rays.proj4.bean.RoleBean;
 import in.co.rays.proj4.exception.ApplicationException;
 import in.co.rays.proj4.exception.DuplicateRecordException;
 import in.co.rays.proj4.util.JDBCDataSource;
 
-/**
- * Provides database operations for managing role records, including adding,
- * updating, searching and retrieving role details.
- *
- * @author Nirmal Fayake
- * @version 1.0
- */
 public class RoleModel extends BaseModel<RoleBean> {
 
-	private static Logger log = Logger.getLogger(RoleModel.class);
-
-	/**
-	 * Inserts a new role record into the database after checking for duplicate role
-	 * names.
-	 *
-	 * @param bean the RoleBean containing role details
-	 * @return the primary key of the inserted role record
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if a role with the same name already exists
-	 */
 	@Override
 	public long add(RoleBean bean) throws ApplicationException, DuplicateRecordException {
 		Connection conn = null;
 		int pk = 0;
 
-		log.info("Adding new role record: " + bean.getName());
-
 		RoleBean existBean = findByName(bean.getName());
 
 		if (existBean != null) {
-			log.error("Role name already exists: " + bean.getName());
 			throw new DuplicateRecordException("role name already exist");
 		}
 		try {
@@ -59,10 +37,7 @@ public class RoleModel extends BaseModel<RoleBean> {
 			conn.commit();
 			System.out.println("Record Inserted Successfully");
 
-			log.info("Role record inserted successfully. ID: " + pk);
-
 		} catch (Exception e) {
-			log.error("Exception in adding role record", e);
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
@@ -73,23 +48,13 @@ public class RoleModel extends BaseModel<RoleBean> {
 		return pk;
 	}
 
-	/**
-	 * Updates an existing role record after checking for duplicate role names.
-	 *
-	 * @param bean the RoleBean containing updated role details
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if another role already uses the same name
-	 */
 	@Override
 	public void update(RoleBean bean) throws ApplicationException, DuplicateRecordException {
 		Connection conn = null;
-
-		log.info("Updating role record. ID: " + bean.getId());
-
+		
 		RoleBean exitsBean = findByName(bean.getName());
-
-		if (exitsBean != null && exitsBean.getId() != bean.getId()) {
-			log.error("Role name already exists: " + bean.getName());
+		
+		if(exitsBean != null && exitsBean.getId() != bean.getId()) {
 			throw new DuplicateRecordException("name already exist");
 		}
 
@@ -110,10 +75,7 @@ public class RoleModel extends BaseModel<RoleBean> {
 			pstmt.executeUpdate();
 			conn.commit();
 			System.out.println("record updated successfully");
-
-			log.info("Role record updated successfully. ID: " + bean.getId());
 		} catch (Exception e) {
-			log.error("Exception in updating role record. ID: " + bean.getId(), e);
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 		} finally {
@@ -122,17 +84,8 @@ public class RoleModel extends BaseModel<RoleBean> {
 
 	}
 
-	/**
-	 * Builds the SQL WHERE clause using the non-empty fields of the supplied
-	 * RoleBean.
-	 *
-	 * @param bean the RoleBean containing search criteria
-	 * @return the generated SQL WHERE clause conditions
-	 */
 	@Override
 	public String getWhereClause(RoleBean bean) {
-
-		log.debug("Building WHERE clause for role search");
 
 		StringBuffer sql = new StringBuffer("");
 
@@ -159,47 +112,28 @@ public class RoleModel extends BaseModel<RoleBean> {
 				sql.append(" and modified_datetime like '" + bean.getModifiedDatetime() + "%'");
 			}
 		}
-
-		log.debug("Generated WHERE clause: " + sql.toString());
-
 		return sql.toString();
 	}
 
-	/**
-	 * Finds a role record using its name.
-	 *
-	 * @param name the name of the role to find
-	 * @return the matching RoleBean, or null if no record is found
-	 */
 	public RoleBean findByName(String name) {
-
-		log.info("Finding role by name: " + name);
 
 		RoleBean bean = findByUniqueColumn("name", name);
 		return bean;
 
 	}
 
-	/**
-	 * Returns the database table name used for role records.
-	 *
-	 * @return the role table name
-	 */
 	@Override
 	public String getTable() {
 
 		return "st_role";
 	}
 
-	/**
-	 * Creates and returns a new RoleBean instance.
-	 *
-	 * @return a new RoleBean object
-	 */
 	@Override
 	public RoleBean getBean() {
 
 		return new RoleBean();
 	}
+
+	
 
 }

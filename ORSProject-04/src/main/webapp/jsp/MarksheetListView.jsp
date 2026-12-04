@@ -1,25 +1,17 @@
-
-<!DOCTYPE html>
-
 <%@page import="in.co.rays.proj4.controller.MarksheetCtl"%>
-<%@page import="in.co.rays.proj4.controller.ORSView"%>
-<%@page import="in.co.rays.proj4.controller.BaseCtl"%>
 <%@page import="java.util.Iterator"%>
 <%@page import="in.co.rays.proj4.bean.MarksheetBean"%>
 <%@page import="java.util.List"%>
 <%@page import="in.co.rays.proj4.util.ServletUtility"%>
-
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
-
+<!DOCTYPE html>
 <html>
-
 <head>
 <meta charset="UTF-8">
-<title>Marksheet List</title>
+<title>MarkSheet List</title>
 </head>
-
-<body class="bg-light">
+<body>
 
 	<%
 	String succ = ServletUtility.getSuccessMessage(request);
@@ -29,6 +21,7 @@
 
 	int pageNo = ServletUtility.getPageNo(request);
 	int pageSize = ServletUtility.getPageSize(request);
+
 	int index = (pageNo - 1) * pageSize + 1;
 
 	Iterator<MarksheetBean> it = list.iterator();
@@ -36,216 +29,80 @@
 
 	<%@ include file="Header.jsp"%>
 
-	<form action="<%=ORSView.MARKSHEET_LIST_CTL%>" method="post">
 
-		<input type="hidden" name="pageNo" value="<%=pageNo%>"> <input
-			type="hidden" name="pageSize" value="<%=pageSize%>">
+	<div align="center">
 
-		<div class="container py-4">
+		<h1>Marksheet List</h1>
+		<h3 style="color: green"><%=succ%></h3>
+		<h3 style="color: red"><%=error%></h3>
 
-			<div class="card border-0 shadow-lg rounded-4">
 
-				<div class="card-body p-4">
+		<form action="<%=ORSView.MARKSHEET_LIST_CTL%>" method="post">
 
-					<!-- Heading -->
-					<div class="text-center mb-4">
+			<table>
+				<tr>
+					<th>Name</th>
+					<td><input type="text" name="name" value=""
+						placeholder="search by name"></td>
+					<td><input type="submit" name="operation"
+						value="<%=MarksheetCtl.OP_SEARCH%>"></td>
+				</tr>
+			</table>
 
-						<div class="mb-2">
-							<i class="bi bi-journal-check text-primary"
-								style="font-size: 42px;"></i>
-						</div>
+			<table border="1" width="100%">
 
-						<h3 class="fw-bold text-dark mb-0">Marksheet List</h3>
+				<tr style="background-color: #6FA7A0;">
 
-					</div>
+					<th><input type="checkbox"
+						onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)">Select
+						All</th>
+					<th>S No.</th>
+					<th>Id</th>
+					<th>Roll No</th>
+					<th>Student Id</th>
+					<th>Name</th>
+					<th>Physics</th>
+					<th>Chemistry</th>
+					<th>Maths</th>
+					<th>Edit</th>
+				</tr>
 
+				<%
+				while (it.hasNext()) {
 
+					MarksheetBean bean = it.next();
+				%>
 
+				<tr align="center" style="background-color: rgb(192, 192, 192);">
 
-					<!-- PDF Button - Top Right -->
+					<td><input type="checkbox" name="ids"
+						value="<%=bean.getId()%>"></td>
 
-					<div class="position-absolute top-0 end-0 mt-2 me-3">
+					<td><%=index++%></td>
+					<td><%=bean.getId()%></td>
+					<td><%=bean.getRollNo()%></td>
+					<td><%=bean.getStudentId()%></td>
+					<Td><%=bean.getName()%></td>
+					<td><%=bean.getPhysics()%></td>
+					<td><%=bean.getChemistry()%></td>
+					<td><%=bean.getMaths()%></td>
 
-						<a href="<%=ORSView.MARKSHEET_REPORT_CTL%>?type=pdf"
-							target="_blank" class="btn btn-outline-danger btn-sm px-3"> <i
-							class="bi bi-file-earmark-pdf me-1"></i> Download PDF
-						</a> <a href="<%=ORSView.MARKSHEET_REPORT_CTL%>?type=doc"
-							target="_blank" class="btn btn-outline-primary btn-sm px-3">
-							<i class="bi bi-file-earmark-word me-1"></i> Download DOC
-						</a>
+					<td><a
+						href="<%=ORSView.MARKSHEET_CTL + "?id=" + bean.getId()%>">Edit</a></td>
 
-					</div>
+				</tr>
 
+				<%
+				}
+				%>
 
+				<%@ include file="ListFooter.jsp"%>
 
-					<!-- Success Message -->
-					<%
-					if (succ != null && !succ.trim().isEmpty()) {
-					%>
 
-					<div class="alert alert-success text-center py-2">
-						<i class="bi bi-check-circle me-1"></i>
-						<%=succ%>
-					</div>
-
-					<%
-					}
-					%>
-
-					<!-- Error Message -->
-					<%
-					if (error != null && !error.trim().isEmpty()) {
-					%>
-
-					<div class="alert alert-danger text-center py-2">
-						<i class="bi bi-exclamation-circle me-1"></i>
-						<%=error%>
-					</div>
-
-					<%
-					}
-					%>
-
-					<!-- Search Section -->
-					<div class="bg-light rounded-4 p-3 mb-4">
-
-						<div class="row g-3 align-items-center">
-
-							<div class="col-md-10">
-
-								<div class="input-group">
-
-									<span class="input-group-text bg-white border-end-0"> <i
-										class="bi bi-person text-primary"></i>
-									</span> <input type="text" name="name" value=""
-										class="form-control border-start-0"
-										placeholder="Search by name">
-
-								</div>
-
-							</div>
-
-							<div class="col-md-2">
-
-								<input type="submit" name="operation"
-									class="btn btn-primary btn-sm px-3 w-100"
-									value="<%=MarksheetCtl.OP_SEARCH%>">
-
-							</div>
-
-						</div>
-
-					</div>
-
-					<!-- Marksheet Table -->
-					<div class="table-responsive">
-
-						<table
-							class="table table-bordered table-hover align-middle text-center mb-0">
-
-							<thead class="table-primary">
-
-								<tr>
-
-									<th><input type="checkbox" class="form-check-input"
-										id="selectAll"
-										onclick="document.querySelectorAll('input[name=ids]').forEach(c => c.checked = this.checked)">
-										Select All</th>
-
-									<th>S No.</th>
-									<!-- <th>Id</th> -->
-									<th>Roll No</th>
-									<th>Student Id</th>
-									<th>Name</th>
-									<th>Physics</th>
-									<th>Chemistry</th>
-									<th>Maths</th>
-									<th>Edit</th>
-
-								</tr>
-
-							</thead>
-
-							<tbody>
-
-								<%
-								while (it.hasNext()) {
-
-									MarksheetBean bean = it.next();
-								%>
-
-								<tr>
-
-									<td><input type="checkbox" class="form-check-input"
-										name="ids" value="<%=bean.getId()%>"
-										onclick="document.getElementById('selectAll').checked = document.querySelectorAll('input[name=ids]:checked').length === document.querySelectorAll('input[name=ids]').length">
-
-									</td>
-
-									<td><%=index++%></td>
-
-									<%--   <td><%=bean.getId()%></td> --%>
-
-									<td><%=bean.getRollNo()%></td>
-
-									<td><%=bean.getStudentId()%></td>
-
-									<td><%=bean.getName()%></td>
-
-									<td><%=bean.getPhysics()%></td>
-
-									<td><%=bean.getChemistry()%></td>
-
-									<td><%=bean.getMaths()%></td>
-
-									<td><a
-										href="<%=ORSView.MARKSHEET_CTL + "?id=" + bean.getId()%>"
-										class="btn btn-sm btn-outline-primary"> <i
-											class="bi bi-pencil-square me-1"></i> Edit
-
-									</a></td>
-
-								</tr>
-
-								<%
-								}
-								%>
-
-							</tbody>
-
-						</table>
-
-					</div>
-
-					<!-- Pagination / Actions -->
-					<div class="border-top mt-4 pt-3 pb-5">
-
-						<div
-							class="d-flex justify-content-center align-items-center gap-2">
-
-							<input type="submit" name="operation"
-								class="btn btn-primary btn-sm px-3"
-								<%=pageNo == 1 ? "disabled" : ""%>
-								value="<%=BaseCtl.OP_PREVIOUS%>"> <input type="submit"
-								name="operation" class="btn btn-danger btn-sm px-3"
-								value="<%=BaseCtl.OP_DELETE%>"> <input type="submit"
-								name="operation" class="btn btn-primary btn-sm px-3"
-								<%=list.size() < pageSize ? "disabled" : ""%>
-								value="<%=BaseCtl.OP_NEXT%>">
-
-						</div>
-
-					</div>
-
-				</div>
-
-			</div>
-
-		</div>
-
-	</form>
+			</table>
+		</form>
+	</div>
 
 	<%@ include file="Footer.jsp"%>
-
 </body>
 </html>

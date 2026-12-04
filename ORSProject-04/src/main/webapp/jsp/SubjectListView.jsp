@@ -1,22 +1,15 @@
-
 <!DOCTYPE html>
-
 <%@page import="in.co.rays.proj4.controller.SubjectCtl"%>
-<%@page import="in.co.rays.proj4.controller.ORSView"%>
-<%@page import="in.co.rays.proj4.controller.BaseCtl"%>
-<%@page import="in.co.rays.proj4.bean.SubjectBean"%>
-<%@page import="in.co.rays.proj4.util.ServletUtility"%>
 <%@page import="java.util.Iterator"%>
+<%@page import="in.co.rays.proj4.bean.SubjectBean"%>
 <%@page import="java.util.List"%>
-
+<%@page import="in.co.rays.proj4.util.ServletUtility"%>
 <html>
-
 <head>
 <meta charset="UTF-8">
 <title>Subject List</title>
 </head>
-
-<body class="bg-light">
+<body>
 
 	<%
 	String succ = ServletUtility.getSuccessMessage(request);
@@ -26,6 +19,7 @@
 
 	int pageNo = ServletUtility.getPageNo(request);
 	int pageSize = ServletUtility.getPageSize(request);
+
 	int index = (pageNo - 1) * pageSize + 1;
 
 	Iterator<SubjectBean> it = list.iterator();
@@ -33,198 +27,68 @@
 
 	<%@ include file="Header.jsp"%>
 
-	<form action="<%=ORSView.SUBJECT_LIST_CTL%>" method="post">
+	<div align="center">
 
-		<input type="hidden" name="pageNo" value="<%=pageNo%>"> <input
-			type="hidden" name="pageSize" value="<%=pageSize%>">
+		<h1>Subject List</h1>
+		<h3 style="color: green"><%=succ%></h3>
+		<h3 style="color: red"><%=error%></h3>
 
-		<div class="container py-4">
 
-			<div class="card border-0 shadow-lg rounded-4">
+		<form action="<%=ORSView.SUBJECT_LIST_CTL%>" method="post">
 
-				<div class="card-body p-4">
+			<table>
+				<tr>
+				<th>First Name</th>
+					<td><input type="text" name="name" value=""
+						placeholder="search by name"></td>
+					<td><input type="submit" name="operation"
+						value="<%=SubjectCtl.OP_SEARCH%>"></td>
+				</tr>
+			</table>
 
-					<!-- Heading -->
-					<div class="text-center mb-4">
 
-						<div class="mb-2">
-							<i class="bi bi-book-half text-primary" style="font-size: 42px;"></i>
-						</div>
+			<table border="1" width="100%">
 
-						<h3 class="fw-bold text-dark mb-0">Subject List</h3>
+				<tr style="background-color: #6FA7A0;">
+					<th><input type="checkbox"
+						onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)">Select
+						All</th>
+					<th>S No.</th>
+					<th>Name</th>
+					<th>Description</th>
+					<th>Course Id</th>
+					<th>Edit</th>
+				</tr>
 
-					</div>
+				<%
+				while (it.hasNext()) {
+					SubjectBean bean = it.next();
+				%>
 
+				<tr align="center" style="background-color: #D9E2DF;">
+					<td><input type="checkbox" name="ids"
+						value="<%=bean.getId()%>"></td>
 
-					<!-- PDF Button - Top Right -->
+					<td><%=index++%></td>
+					<td><%=bean.getName()%></td>
+					<td><%=bean.getDescription()%></td>
+					<td><%=bean.getCourseId()%></td>
+					<td><a href="<%=ORSView.SUBJECT_CTL + "?id=" + bean.getId()%>">Edit</a></td>
 
-					<div class="position-absolute top-0 end-0 mt-2 me-3">
+				</tr>
 
-						<a href="<%=ORSView.SUBJECT_REPORT_CTL%>?type=pdf" target="_blank"
-							class="btn btn-outline-danger btn-sm px-3"> <i
-							class="bi bi-file-earmark-pdf me-1"></i> Download PDF
-						</a> <a href="<%=ORSView.SUBJECT_REPORT_CTL%>?type=doc"
-							target="_blank" class="btn btn-outline-primary btn-sm px-3">
-							<i class="bi bi-file-earmark-word me-1"></i> Download DOC
-						</a>
 
-					</div>
+				<%
+				}
+				%>
 
+				<%@ include file="ListFooter.jsp"%>
 
-					<!-- Success Message -->
-					<%
-					if (succ != null && !succ.trim().isEmpty()) {
-					%>
+			</table>
 
-					<div class="alert alert-success text-center py-2">
-						<i class="bi bi-check-circle me-1"></i>
-						<%=succ%>
-					</div>
+		</form>
 
-					<%
-					}
-					%>
-
-					<!-- Error Message -->
-					<%
-					if (error != null && !error.trim().isEmpty()) {
-					%>
-
-					<div class="alert alert-danger text-center py-2">
-						<i class="bi bi-exclamation-circle me-1"></i>
-						<%=error%>
-					</div>
-
-					<%
-					}
-					%>
-
-					<!-- Search Section -->
-					<div class="bg-light rounded-4 p-3 mb-4">
-
-						<div class="row g-3 align-items-center">
-
-							<div class="col-md-5">
-
-								<div class="input-group">
-
-									<span class="input-group-text bg-white border-end-0"> <i
-										class="bi bi-book text-primary"></i>
-									</span> <input type="text" name="name" value=""
-										class="form-control border-start-0"
-										placeholder="Search by Subject Name">
-
-								</div>
-
-							</div>
-
-							<div class="col-md-2">
-
-								<input type="submit" name="operation"
-									class="btn btn-primary btn-sm px-3 w-100"
-									value="<%=SubjectCtl.OP_SEARCH%>">
-
-							</div>
-
-						</div>
-
-					</div>
-
-					<!-- Subject Table -->
-					<div class="table-responsive">
-
-						<table
-							class="table table-bordered table-hover align-middle text-center mb-0">
-
-							<thead class="table-primary">
-
-								<tr>
-
-									<th><input type="checkbox" class="form-check-input"
-										id="selectAll"
-										onclick="document.querySelectorAll('input[name=ids]').forEach(c => c.checked = this.checked)">
-										Select All</th>
-
-									<th>S.No</th>
-									<th>Name</th>
-									<th>Description</th>
-									<th>Course Id</th>
-									<th>Edit</th>
-
-								</tr>
-
-							</thead>
-
-							<tbody>
-
-								<%
-								while (it.hasNext()) {
-
-									SubjectBean bean = it.next();
-								%>
-
-								<tr>
-
-									<td><input type="checkbox" class="form-check-input"
-										name="ids" value="<%=bean.getId()%>"
-										onclick="document.getElementById('selectAll').checked = document.querySelectorAll('input[name=ids]:checked').length === document.querySelectorAll('input[name=ids]').length">
-
-									</td>
-
-									<td><%=index++%></td>
-
-									<td><%=bean.getName()%></td>
-
-									<td><%=bean.getDescription()%></td>
-
-									<td><%=bean.getCourseId()%></td>
-
-									<td><a
-										href="<%=ORSView.SUBJECT_CTL + "?id=" + bean.getId()%>"
-										class="btn btn-sm btn-outline-primary"> <i
-											class="bi bi-pencil-square me-1"></i> Edit
-
-									</a></td>
-
-								</tr>
-
-								<%
-								}
-								%>
-
-							</tbody>
-
-						</table>
-
-					</div>
-
-					<!-- Pagination / Actions -->
-					<div class="border-top mt-4 pt-3 pb-5">
-
-						<div
-							class="d-flex justify-content-center align-items-center gap-2">
-
-							<input type="submit" name="operation"
-								class="btn btn-primary btn-sm px-3"
-								<%=pageNo == 1 ? "disabled" : ""%>
-								value="<%=BaseCtl.OP_PREVIOUS%>"> <input type="submit"
-								name="operation" class="btn btn-danger btn-sm px-3"
-								value="<%=BaseCtl.OP_DELETE%>"> <input type="submit"
-								name="operation" class="btn btn-primary btn-sm px-3"
-								<%=list.size() < pageSize ? "disabled" : ""%>
-								value="<%=BaseCtl.OP_NEXT%>">
-
-						</div>
-
-					</div>
-
-				</div>
-
-			</div>
-
-		</div>
-
-	</form>
+	</div>
 
 	<%@ include file="Footer.jsp"%>
 

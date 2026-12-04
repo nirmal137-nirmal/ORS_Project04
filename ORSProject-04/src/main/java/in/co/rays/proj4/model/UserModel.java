@@ -1,3 +1,4 @@
+
 package in.co.rays.proj4.model;
 
 import java.sql.Connection;
@@ -14,52 +15,35 @@ import in.co.rays.proj4.util.EmailMessage;
 import in.co.rays.proj4.util.EmailUtility;
 import in.co.rays.proj4.util.JDBCDataSource;
 
-/**
- * Provides database operations and business logic for managing user records,
- * including registration, authentication, password management and photo
- * updates.
- *
- * @author Nirmal Fayake
- * @version 1.0
- */
 public class UserModel extends BaseModel<UserBean> {
 
-	private static Logger log = Logger.getLogger(UserModel.class);
+	private static final Logger log = Logger.getLogger(UserModel.class);
 
-	/**
-	 * Inserts a new user record into the database after checking for duplicate
-	 * login credentials.
-	 *
-	 * @param bean the UserBean containing user details
-	 * @return the primary key of the inserted user record
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if the login already exists
-	 */
 	@Override
 	public long add(UserBean bean) throws ApplicationException, DuplicateRecordException {
+
+		log.debug("UserModel.add() method started");
 
 		Connection conn = null;
 		int pk = 0;
 
-		log.info("Adding new user record: " + bean.getLogin());
-
 		UserBean existBean = findByLogin(bean.getLogin());
 
 		if (existBean != null) {
-			log.error("User login already exists: " + bean.getLogin());
+			log.warn("User login already exists: " + bean.getLogin());
 			throw new DuplicateRecordException("login already exist");
 		}
 
-		/*
-		 * //role name column RoleModel rmodel = new RoleModel(); RoleBean rbean =
-		 * rmodel.findByPk(bean.getId());
-		 */
 		try {
 
 			pk = nextPk();
 
+			log.debug("Generated primary key: " + pk);
+
 			conn = JDBCDataSource.getConnection();
 			conn.setAutoCommit(false);
+
+			log.info("Database connection established for adding user");
 
 			PreparedStatement pstmt = conn
 					.prepareStatement("insert into " + getTable() + " values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
@@ -70,11 +54,9 @@ public class UserModel extends BaseModel<UserBean> {
 			pstmt.setString(5, bean.getPassword());
 			pstmt.setDate(6, new java.sql.Date(bean.getDob().getTime()));
 			pstmt.setString(7, bean.getMobileNo());
-			// rolename column
 			pstmt.setLong(8, bean.getRoleId());
 			pstmt.setInt(9, bean.getUnsuccessfullLogin());
 			pstmt.setString(10, bean.getGender());
-			// pstmt.setDate(11, new java.sql.Date(bean.getLastLogin().getTime()));
 			pstmt.setTimestamp(11, bean.getLastLogin());
 			pstmt.setString(12, bean.getUserLock());
 			pstmt.setString(13, bean.getRegisteredIp());
@@ -89,41 +71,35 @@ public class UserModel extends BaseModel<UserBean> {
 
 			conn.commit();
 
+			log.info("User record inserted successfully. User ID: " + pk);
+
 			System.out.println("User Record Inserted Successfully");
 
-			log.info("User record inserted successfully. ID: " + pk);
-
 		} catch (Exception e) {
-			log.error("Exception in adding user record", e);
+			log.error("Exception occurred while adding user", e);
+			log.fatal("Critical failure while inserting user record", e);
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
 		} finally {
 			JDBCDataSource.closeConnection(conn);
+			log.debug("UserModel.add() method completed");
 		}
 
 		return pk;
 	}
 
-	/**
-	 * Updates an existing user record after checking for duplicate login
-	 * credentials.
-	 *
-	 * @param bean the UserBean containing updated user details
-	 * @throws ApplicationException     if an application error occurs
-	 * @throws DuplicateRecordException if another user already uses the same login
-	 */
 	@Override
 	public void update(UserBean bean) throws ApplicationException, DuplicateRecordException {
 
-		Connection conn = null;
+		log.debug("UserModel.update() method started");
 
-		log.info("Updating user record. ID: " + bean.getId());
+		Connection conn = null;
 
 		UserBean existBean = findByLogin(bean.getLogin());
 
 		if (existBean != null && existBean.getId() != bean.getId()) {
-			log.error("User login already exists: " + bean.getLogin());
+			log.warn("Duplicate login found while updating user: " + bean.getLogin());
 			throw new DuplicateRecordException("login already exist");
 		}
 
@@ -131,6 +107,8 @@ public class UserModel extends BaseModel<UserBean> {
 
 			conn = JDBCDataSource.getConnection();
 			conn.setAutoCommit(false);
+
+			log.info("Database connection established for updating user");
 
 			PreparedStatement pstmt = conn
 					.prepareStatement("update " + getTable() + " set first_name=?, last_name=?, login=?, password=?, "
@@ -148,7 +126,6 @@ public class UserModel extends BaseModel<UserBean> {
 			pstmt.setLong(7, bean.getRoleId());
 			pstmt.setInt(8, bean.getUnsuccessfullLogin());
 			pstmt.setString(9, bean.getGender());
-			// pstmt.setDate(10, new java.sql.Date(bean.getLastLogin().getTime()));
 			pstmt.setTimestamp(10, bean.getLastLogin());
 			pstmt.setString(11, bean.getUserLock());
 			pstmt.setString(12, bean.getRegisteredIp());
@@ -163,33 +140,29 @@ public class UserModel extends BaseModel<UserBean> {
 
 			conn.commit();
 
-			System.out.println("User Record Updated Successfully");
+			log.info("User record updated successfully. User ID: " + bean.getId());
 
-			log.info("User record updated successfully. ID: " + bean.getId());
+			System.out.println("User Record Updated Successfully");
 
 		} catch (Exception e) {
 
-			log.error("Exception in updating user record. ID: " + bean.getId(), e);
+			log.error("Exception occurred while updating user", e);
+			log.fatal("Critical failure while updating user record", e);
+
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
 		} finally {
 
 			JDBCDataSource.closeConnection(conn);
+			log.debug("UserModel.update() method completed");
 		}
 	}
 
-	/**
-	 * Builds the SQL WHERE clause using the non-empty fields of the supplied
-	 * UserBean.
-	 *
-	 * @param bean the UserBean containing search criteria
-	 * @return the generated SQL WHERE clause conditions
-	 */
 	@Override
 	public String getWhereClause(UserBean bean) {
 
-		log.debug("Building WHERE clause for user search");
+		log.debug("UserModel.getWhereClause() method started");
 
 		StringBuffer sql = new StringBuffer("");
 
@@ -268,97 +241,83 @@ public class UserModel extends BaseModel<UserBean> {
 			}
 		}
 
-		log.debug("Generated WHERE clause: " + sql.toString());
+		log.info("Search conditions generated successfully");
+		log.debug("Generated where clause: " + sql.toString());
 
 		return sql.toString();
 	}
 
-	/**
-	 * Finds a user record using the login.
-	 *
-	 * @param login the login of the user to find
-	 * @return the matching UserBean, or null if no record is found
-	 */
 	// find by
 	public UserBean findByLogin(String login) {
 
-		log.info("Finding user by login: " + login);
+		log.debug("UserModel.findByLogin() method started for login: " + login);
 
 		UserBean bean = findByUniqueColumn("login", login);
+
+		if (bean != null) {
+			log.info("User found successfully for login: " + login);
+		} else {
+			log.warn("No user found for login: " + login);
+		}
 
 		return bean;
 	}
 
-	/**
-	 * Authenticates a user using the supplied login and password.
-	 *
-	 * @param login    the user's login
-	 * @param password the user's password
-	 * @return the authenticated UserBean, or null if authentication fails
-	 */
 	// Authenticate method
 	public UserBean authenticate(String login, String password) {
 
-		log.info("Authenticating user: " + login);
+		log.debug("UserModel.authenticate() method started");
 
 		UserBean bean = findByLogin(login);
 
 		if (bean != null && bean.getPassword().equals(password)) {
-			log.info("User authentication successful: " + login);
+			log.info("User authenticated successfully: " + login);
 			return bean;
 		}
 
-		log.error("User authentication failed: " + login);
+		log.warn("Authentication failed for login: " + login);
 		return null;
 	}
 
-	/**
-	 * Updates the profile photo of a user.
-	 *
-	 * @param id    the ID of the user
-	 * @param photo the photo path
-	 * @throws ApplicationException if an application error occurs
-	 */
 	public void updatePhoto(long id, String photo) throws ApplicationException {
-		Connection conn = null;
 
-		log.info("Updating user photo. ID: " + id);
+		log.debug("UserModel.updatePhoto() method started. User ID: " + id);
+
+		Connection conn = null;
 
 		try {
 			conn = JDBCDataSource.getConnection();
-			conn.setAutoCommit(false); // Begin transaction
-			PreparedStatement pstmt = conn.prepareStatement("update st_user set photo= ? where id =?");
+			conn.setAutoCommit(false);
+
+			log.info("Database connection established for updating user photo");
+
+			PreparedStatement pstmt = conn.prepareStatement("UPDATE ST_USER SET PHOTO = ? WHERE ID = ?");
 			pstmt.setString(1, photo);
 			pstmt.setLong(2, id);
 			pstmt.executeUpdate();
-			conn.commit(); // End transaction
+			conn.commit();
 			pstmt.close();
 
-			log.info("User photo updated successfully. ID: " + id);
+			log.info("User photo updated successfully. User ID: " + id);
 
 		} catch (Exception e) {
 
-			log.error("Exception in updating user photo. ID: " + id, e);
+			log.error("Exception occurred while updating user photo", e);
+			log.fatal("Critical failure while updating user photo", e);
+
 			e.printStackTrace();
 			JDBCDataSource.trnRollBack(conn);
 
 		} finally {
 
 			JDBCDataSource.closeConnection(conn);
+			log.debug("UserModel.updatePhoto() method completed");
 		}
 	}
 
-	/**
-	 * Changes the password of a user and sends a password-change email.
-	 *
-	 * @param newPassword the new password
-	 * @param oldPassword the current password
-	 * @param login       the login of the user
-	 * @return the updated UserBean, or null if the old password is incorrect
-	 */
 	public UserBean changePassword(String newPassword, String oldPassword, String login) {
 
-		log.info("Changing password for user: " + login);
+		log.debug("UserModel.changePassword() method started for login: " + login);
 
 		UserBean bean = findByLogin(login);
 
@@ -386,20 +345,14 @@ public class UserModel extends BaseModel<UserBean> {
 			return bean;
 		}
 
-		log.error("Password change failed for user: " + login);
-		return null;
+		log.warn("Password change failed. Invalid login or old password: " + login);
 
+		return null;
 	}
 
-	/**
-	 * Sends a password-recovery email to the user.
-	 *
-	 * @param login the login of the user
-	 * @return the UserBean if the user exists, otherwise null
-	 */
 	public UserBean forgotPassword(String login) {
 
-		log.info("Processing forgot password request for user: " + login);
+		log.debug("UserModel.forgotPassword() method started for login: " + login);
 
 		UserBean bean = findByLogin(login);
 
@@ -420,25 +373,19 @@ public class UserModel extends BaseModel<UserBean> {
 
 			EmailUtility.sendMail(msg);
 
-			log.info("Forgot password email sent to user: " + login);
+			log.info("Forgot password email sent successfully to: " + login);
 
 			return bean;
 		}
 
-		log.error("User not found for forgot password request: " + login);
-		return null;
+		log.warn("Forgot password request failed. User not found: " + login);
 
+		return null;
 	}
 
-	/**
-	 * Registers a new user and sends a registration confirmation email.
-	 *
-	 * @param bean the UserBean containing registration details
-	 * @return the primary key of the registered user
-	 */
 	public long register(UserBean bean) {
 
-		log.info("Registering new user: " + bean.getLogin());
+		log.debug("UserModel.register() method started");
 
 		long pk = add(bean);
 
@@ -454,31 +401,31 @@ public class UserModel extends BaseModel<UserBean> {
 		msg.setMessageType(EmailMessage.HTML_MSG);
 
 		EmailUtility.sendMail(msg);
-		System.out.println("mail send successfully");
 
-		log.info("User registration email sent successfully: " + bean.getLogin());
+		log.info("New user registered successfully. User ID: " + pk);
+		log.info("Registration email sent successfully");
+
+		System.out.println("mail send successfully");
 
 		return pk;
 	}
 
-	/**
-	 * Returns the database table name used for user records.
-	 *
-	 * @return the user table name
-	 */
 	@Override
 	public String getTable() {
+
+		log.debug("UserModel.getTable() method called");
+
+		log.info("User table name returned successfully");
 
 		return "st_user";
 	}
 
-	/**
-	 * Creates and returns a new UserBean instance.
-	 *
-	 * @return a new UserBean object
-	 */
 	@Override
 	public UserBean getBean() {
+
+		log.debug("UserModel.getBean() method called");
+
+		log.info("New UserBean object created successfully");
 
 		return new UserBean();
 	}

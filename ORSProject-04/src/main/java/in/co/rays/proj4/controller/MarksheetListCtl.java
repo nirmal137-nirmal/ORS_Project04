@@ -6,21 +6,9 @@ import in.co.rays.proj4.util.DataUtility;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
-/**
- * Controller responsible for displaying and searching the list of marksheets.
- *
- * @author Nirmal Fayake
- * @version 1.0
- */
 @WebServlet("/ctl/MarksheetListCtl")
 public class MarksheetListCtl extends BaseListCtl<MarksheetBean, MarksheetModel> {
 
-	/**
-	 * Populates a MarksheetBean with marksheet search details received from the request.
-	 *
-	 * @param request the HTTP request containing marksheet details
-	 * @return the populated MarksheetBean
-	 */
 	@Override
 	protected MarksheetBean populateBean(HttpServletRequest request) {
 		MarksheetBean bean = new MarksheetBean();
@@ -36,21 +24,11 @@ public class MarksheetListCtl extends BaseListCtl<MarksheetBean, MarksheetModel>
 		return bean;
 	}
 
-	/**
-	 * Creates and returns the MarksheetModel instance.
-	 *
-	 * @return a new MarksheetModel instance
-	 */
 	@Override
 	public MarksheetModel getModel() {
 		return new MarksheetModel();
 	}
 
-	/**
-	 * Returns the view used to display the marksheet list.
-	 *
-	 * @return the marksheet list view path
-	 */
 	@Override
 	public String getView() {
 		return ORSView.MARKSHEET_LIST_VIEW;
