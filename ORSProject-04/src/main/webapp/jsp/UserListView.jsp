@@ -12,6 +12,8 @@
 <%@page import="in.co.rays.proj4.bean.UserBean"%>
 <%@page import="in.co.rays.proj4.controller.ORSView"%>
 
+
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -41,14 +43,12 @@
 	map.put("Male", "Male");
 	map.put("Female", "Female");
 	map.put("Other", "Other");
-	
+
 	/* For add column Role Name */
 	RoleBean rbean = new RoleBean();
 	RoleModel rmodel = new RoleModel();
-	
 
-
-	
+	List<RoleBean> roleList = (List) request.getAttribute("roleList");
 	%>
 
 	<%@ include file="Header.jsp"%>
@@ -73,6 +73,11 @@
 					<th>Email</th>
 					<td><input type="email" name="login" value=""
 						placeholder="search by email"></td>
+
+					<th>Role</th>
+					<td><%=HTMLUtility.getList("roleId", DataUtility.getStringData(gbean.getRoleId()), roleList)%></td>
+
+
 					<th>Gender</th>
 					<td><%=HTMLUtility.getList("gender", DataUtility.getStringData(gbean.getGender()), map)%></td>
 					<td><input type="submit" name="operation"
@@ -107,10 +112,8 @@
 				while (it.hasNext()) {
 
 					UserBean bean = it.next();
-					
+
 					rbean = rmodel.findByPk(bean.getRoleId());
-					
-										
 				%>
 
 				<tr align="center" style="background-color: rgb(192, 192, 192);">
