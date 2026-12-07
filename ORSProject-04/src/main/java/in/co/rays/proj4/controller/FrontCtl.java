@@ -25,11 +25,18 @@ public class FrontCtl implements Filter {
 
 	}
 
+	//request	Incoming client request
+	//response	Server response
+	//chain	Passes the request to the next filter or controller
+	
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
-
+         
+		//Typecasting request : Because getSession() is available in HttpServletRequest, not in the generic ServletRequest interface.
 		HttpServletRequest req = (HttpServletRequest) request;
+		
+		//Typecasting response : Converts generic ServletResponse into HttpServletResponse.
 		HttpServletResponse res = (HttpServletResponse) response;
 
 		HttpSession session = req.getSession();
