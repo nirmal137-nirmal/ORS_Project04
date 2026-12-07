@@ -27,7 +27,7 @@ public class FrontCtl implements Filter {
 
 	//request	Incoming client request
 	//response	Server response
-	//chain	Passes the request to the next filter or controller
+	//chain	    Passes the request to the next filter or controller
 	
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -47,6 +47,7 @@ public class FrontCtl implements Filter {
 			return;
 		}
 		chain.doFilter(request, response); // call next config filter/controller in the chain
+		                                   // This line executes when the user is logged in.
 	}
 
 	@Override
